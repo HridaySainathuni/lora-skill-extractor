@@ -32,3 +32,19 @@
   phrases on the list and can miss skills phrased differently or include
   a phrase mentioned in passing. They will be reviewed or replaced before
   training.
+
+## 2026-12-15: Serving scaffold with keyword fallback and lazy vLLM
+
+- **Choice:** build the Milestone 3 FastAPI scaffold (`scripts/serve.py`,
+  `POST /extract`, `GET /health`) before the Milestone 2 training run
+  finishes, behind one extractor interface with two backends: a keyword
+  fallback that reuses the Milestone 1 heuristic labeler, and a vLLM
+  backend that imports vLLM lazily on the first request and returns a
+  clear 503 if vLLM is not installed. vLLM is not a declared dependency.
+- **Alternatives considered:** waiting for the trained adapter before
+  writing any serving code, and adding vLLM to the project dependencies.
+- **Why:** the API shape, validation, and tests can be verified offline
+  now, and the keyword fallback keeps the endpoint usable and honest
+  about what it is. vLLM is GPU-only, so declaring it would break
+  installs and tests on machines without a GPU. Milestone 3 is not done
+  until a trained adapter is served through vLLM and verified.
