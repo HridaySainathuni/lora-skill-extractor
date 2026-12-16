@@ -7,12 +7,20 @@ accuracy, latency, and cost per 1,000 requests.
 
 ## Planned milestones
 
-1. **Dataset build** (this milestone): collect public job postings, label
+1. **Dataset build** (merged): collect public job postings, label
    them with heuristic skill tags, and split them into train and test sets.
-2. **Training**: LoRA fine-tune the base model on the labeled training set
-   (Colab GPU).
-3. **Serving**: serve the fine-tuned model with vLLM behind a FastAPI
-   endpoint.
+2. **Training** (done): LoRA fine-tune of Qwen2.5-1.5B-Instruct on the
+   labeled training set, run on a free Colab Tesla T4 on Dec 16, 2026.
+   Final loss 0.7335 over 3 epochs, 9 training examples, effective batch 8,
+   18.5M trainable parameters (1.18 percent). Raw log in
+   `results/training_metrics.json`, adapter config in
+   `results/adapter_config.json`. The adapter weights live in Google Drive
+   at `MyDrive/lora-skill-extractor-adapter`, not in this repo. No eval
+   metrics were produced; the dataset is 16 heuristic-labelled postings, so
+   this proves the training pipeline, not extraction quality.
+3. **Serving** (scaffold only, not done): FastAPI endpoint with a keyword
+   fallback backend and a lazy vLLM backend. It is not done until a
+   trained adapter is served through vLLM and verified end to end.
 4. **Benchmarks**: compare the fine-tuned model against an API model on
    accuracy, latency, and cost per 1,000 requests.
 
@@ -70,3 +78,34 @@ Run the tests:
 pytest
 ruff check .
 ```
+
+## Serving (scaffold)
+
+`scripts/serve.py` is a FastAPI app with `GET /health` and
+`POST /extract`. The request body is `{"text": "...", "title": "...",
+"company": "..."}` (title and company optional); the response is
+`{"skills": [...], "backend": "..."}`. Empty text is rejected with 422.
+
+Two backends sit behind one extractor interface, chosen with the
+`EXTRACTOR_BACKEND` environment variable:
+
+- `keyword` (default): the Milestone 1 heuristic labeler. Runs offline
+  with no GPU, but only finds phrases from the curated keyword list.
+- `vllm`: the fine-tuned model served with vLLM. vLLM is imported lazily
+  on the first request, so the app starts without it; if it is not
+  installed, `/extract` returns 503 with a clear error. Set `MODEL_PATH`
+  for the base model and `LORA_ADAPTER_PATH` for the trained adapter.
+  This path is untested until the Milestone 2 training run produces an
+  adapter on a GPU machine.
+
+```bash
+pip install -e ".[serving]"
+uvicorn serve:app --app-dir scripts --port 8000
+curl localhost:8000/health
+curl -X POST localhost:8000/extract \
+  -H 'content-type: application/json' \
+  -d '{"text": "Python and Docker experience required."}'
+```
+
+`bench/bench_extract.py` measures `/extract` latency for the keyword
+backend in-process. It measures the scaffold only, not model latency.
