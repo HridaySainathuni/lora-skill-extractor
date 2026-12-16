@@ -1,0 +1,58 @@
+{
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "gpu": "Tesla T4",
+  "train_examples": 9,
+  "epochs": 3,
+  "effective_batch_size": 8,
+  "micro_batch_size": 1,
+  "gradient_accumulation_steps": 8,
+  "note": "Micro-batch 2->1, accumulation 4->8 to fit T4 (CUDA OOM); effective batch unchanged.",
+  "trainable_params": 18464768,
+  "all_params": 1562179072,
+  "trainable_pct": 1.182,
+  "log_history": [
+    {
+      "loss": 2.6919,
+      "grad_norm": 5.375185012817383,
+      "learning_rate": 0.0002,
+      "epoch": 0.89
+    },
+    {
+      "loss": 5.6992,
+      "grad_norm": 23.688819076538085,
+      "learning_rate": 0.00016666666666666666,
+      "epoch": 1.0
+    },
+    {
+      "loss": 1.4621,
+      "grad_norm": 3.048034429550171,
+      "learning_rate": 0.00013333333333333334,
+      "epoch": 1.89
+    },
+    {
+      "loss": 1.1401,
+      "grad_norm": 23.310083389282227,
+      "learning_rate": 0.0001,
+      "epoch": 2.0
+    },
+    {
+      "loss": 1.1626,
+      "grad_norm": 3.6493656635284424,
+      "learning_rate": 6.666666666666667e-05,
+      "epoch": 2.89
+    },
+    {
+      "loss": 0.7335,
+      "grad_norm": 3.0956480503082275,
+      "learning_rate": 3.333333333333335e-05,
+      "epoch": 3.0
+    }
+  ],
+  "train_runtime_sec": 74.7293,
+  "train_samples_per_second": 0.361,
+  "train_steps_per_second": 0.08,
+  "train_loss": 2.1482268075148263,
+  "final_loss": 0.7335,
+  "adapter_path_drive": "/content/drive/MyDrive/lora-skill-extractor-adapter",
+  "eval": null
+}

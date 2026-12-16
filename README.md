@@ -9,9 +9,15 @@ accuracy, latency, and cost per 1,000 requests.
 
 1. **Dataset build** (merged): collect public job postings, label
    them with heuristic skill tags, and split them into train and test sets.
-2. **Training** (script and Colab notebook written, training run not done
-   yet): LoRA fine-tune the base model on the labeled training set
-   (Colab GPU).
+2. **Training** (done): LoRA fine-tune of Qwen2.5-1.5B-Instruct on the
+   labeled training set, run on a free Colab Tesla T4 on Dec 16, 2026.
+   Final loss 0.7335 over 3 epochs, 9 training examples, effective batch 8,
+   18.5M trainable parameters (1.18 percent). Raw log in
+   `results/training_metrics.json`, adapter config in
+   `results/adapter_config.json`. The adapter weights live in Google Drive
+   at `MyDrive/lora-skill-extractor-adapter`, not in this repo. No eval
+   metrics were produced; the dataset is 16 heuristic-labelled postings, so
+   this proves the training pipeline, not extraction quality.
 3. **Serving** (scaffold only, not done): FastAPI endpoint with a keyword
    fallback backend and a lazy vLLM backend. It is not done until a
    trained adapter is served through vLLM and verified end to end.

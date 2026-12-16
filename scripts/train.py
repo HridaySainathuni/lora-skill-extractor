@@ -37,8 +37,8 @@ LORA_TARGET_MODULES = (
 MAX_SEQ_LENGTH = 1024
 LEARNING_RATE = 2e-4
 NUM_EPOCHS = 3
-BATCH_SIZE = 2
-GRADIENT_ACCUMULATION_STEPS = 4
+BATCH_SIZE = 1
+GRADIENT_ACCUMULATION_STEPS = 8
 
 SYSTEM_PROMPT = (
     "You extract structured skills and requirements from job postings. "
