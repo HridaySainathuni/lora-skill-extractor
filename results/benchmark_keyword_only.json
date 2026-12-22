@@ -1,0 +1,74 @@
+{
+  "mode": "keyword-only",
+  "test_records": 4,
+  "metric": "exact-match set precision/recall/F1 after strip/casefold normalization; no fuzzy or semantic matching",
+  "caveat": "test labels were produced by the keyword heuristic itself, so the keyword backend scores F1 1.0 by construction; that checks the harness, not extraction quality. The adapter comparison needs the weights from Google Drive, a GPU with vLLM, and hand-labeled test data to mean anything.",
+  "adapter": {
+    "present": false,
+    "path": null,
+    "reason": "no adapter path given (--adapter-path or LORA_ADAPTER_PATH); the trained weights live in Google Drive, not in this repo",
+    "status": "not_run"
+  },
+  "backends": {
+    "keyword": {
+      "backend": "keyword",
+      "metrics": {
+        "records": 4,
+        "true_positives": 4,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "macro_f1": 1.0,
+        "exact_match_rate": 1.0,
+        "exact_matches": 4
+      },
+      "latency": {
+        "calls": 40,
+        "mean_ms": 2.258956449998095,
+        "p50_ms": 1.9229409999752534,
+        "p95_ms": 3.2790830000521964,
+        "max_ms": 4.408863999969981
+      },
+      "repeats": 10,
+      "predictions": [
+        {
+          "posting_id": "1680495",
+          "gold": [
+            "data analysis",
+            "communication"
+          ],
+          "predicted": [
+            "data analysis",
+            "communication"
+          ]
+        },
+        {
+          "posting_id": "1185979",
+          "gold": [
+            "communication"
+          ],
+          "predicted": [
+            "communication"
+          ]
+        },
+        {
+          "posting_id": "2091179",
+          "gold": [
+            "communication"
+          ],
+          "predicted": [
+            "communication"
+          ]
+        },
+        {
+          "posting_id": "2091173",
+          "gold": [],
+          "predicted": []
+        }
+      ]
+    }
+  },
+  "test_file": "data/test.jsonl"
+}

@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Lightest honest setup: the tests are offline and cover the
+      # pure-Python parts only. torch, transformers, peft, accelerate,
+      # and vLLM are deliberately excluded. They are GPU training and
+      # serving deps, imported lazily, and no test downloads a model
+      # or needs a GPU. Adapter weights are not in this repo, so the
+      # benchmark tests exercise the keyword-only path, labelled as
+      # such. Installing the project itself would pull the heavy
+      # training deps, so install only what the tests import. Ranges
+      # match the dev extra in pyproject.toml.
+      - name: Install test dependencies
+        run: pip install "pytest>=8" "ruff>=0.6" "fastapi>=0.110" "httpx>=0.27"
+      - name: Lint
+        run: ruff check .
+      - name: Test
+        run: pytest -q
