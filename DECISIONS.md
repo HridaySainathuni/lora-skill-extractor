@@ -48,3 +48,27 @@
   about what it is. vLLM is GPU-only, so declaring it would break
   installs and tests on machines without a GPU. Milestone 3 is not done
   until a trained adapter is served through vLLM and verified.
+
+## 2026-12-21: Benchmark harness, exact-match F1, keyword-only first run
+
+- **Choice:** `bench/benchmark.py` scores the keyword fallback and, when
+  local adapter weights are present, the LoRA adapter through the lazy
+  vLLM backend, on `data/test.jsonl`. Metrics are exact-match set
+  precision, recall, and F1 (micro pooled counts, macro per-record
+  mean, exact-match rate) after strip, whitespace, and case
+  normalization with duplicates dropped, plus per-record latency
+  (mean, p50, p95, max; nearest-rank percentiles). Raw results are
+  written as JSON, predictions included.
+- **Alternatives considered:** fuzzy or semantic matching for near-miss
+  skill names, and waiting for the adapter weights before building the
+  harness. Fuzzy matching would hide exactly the output-format errors
+  the fine-tune needs to be judged on, and the metric math is testable
+  offline now.
+- **Why keyword-only:** the adapter weights live in Google Drive, not
+  in this repo, and this machine has no GPU or vLLM, so the recorded
+  run (`results/benchmark_keyword_only.json`) covers the keyword
+  backend only and is labeled that way in the file name, the JSON mode,
+  and the README. The test labels came from the keyword heuristic
+  itself, so keyword F1 1.0 holds by construction and says nothing
+  about extraction quality or the adapter. The Benchmarks milestone is
+  not done until the adapter runs against hand-labeled test data.

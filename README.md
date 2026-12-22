@@ -21,8 +21,13 @@ accuracy, latency, and cost per 1,000 requests.
 3. **Serving** (scaffold only, not done): FastAPI endpoint with a keyword
    fallback backend and a lazy vLLM backend. It is not done until a
    trained adapter is served through vLLM and verified end to end.
-4. **Benchmarks**: compare the fine-tuned model against an API model on
-   accuracy, latency, and cost per 1,000 requests.
+4. **Benchmarks** (harness only, not done): compare the fine-tuned model
+   against an API model on accuracy, latency, and cost per 1,000
+   requests. The harness in `bench/benchmark.py` scores the keyword
+   fallback and, when its weights are present locally, the LoRA adapter
+   on the test split. The only run recorded so far is keyword-only (see
+   Benchmarks below), so no adapter or API-model comparison exists yet
+   and this milestone is not done.
 
 ## Dataset
 
@@ -109,3 +114,33 @@ curl -X POST localhost:8000/extract \
 
 `bench/bench_extract.py` measures `/extract` latency for the keyword
 backend in-process. It measures the scaffold only, not model latency.
+
+## Benchmarks (keyword-only so far)
+
+`bench/benchmark.py` scores backends on `data/test.jsonl` (4 records)
+with exact-match set precision, recall, and F1 (micro and macro, plus
+the exact-match rate), and per-record latency. Exact match allows only
+strip, whitespace, and case normalization, with duplicates dropped.
+There is no fuzzy or semantic matching, so "ML" does not match
+"machine learning".
+
+```bash
+python bench/benchmark.py
+python bench/benchmark.py --adapter-path outputs/lora-adapter --repeats 1
+```
+
+The keyword fallback always runs offline. The adapter runs only when
+`--adapter-path` (or `LORA_ADAPTER_PATH`) points at a local directory
+holding `adapter_config.json` and a weights file, served through the
+lazy vLLM backend, which needs vLLM and a GPU. The trained weights live
+in Google Drive at `MyDrive/lora-skill-extractor-adapter`, not in this
+repo, so the recorded run is keyword-only:
+`results/benchmark_keyword_only.json` (mode `keyword-only`, adapter
+`not_run`). Keyword precision, recall, and F1 are all 1.0 with mean
+latency about 2.3 ms per record over 40 calls, but the test labels were
+produced by the same keyword heuristic, so that perfect score holds by
+construction. It checks the harness, not extraction quality. A real
+comparison needs the adapter weights downloaded, a GPU with vLLM, and
+hand-labeled test data. No training or adapter quality claim follows
+from the keyword-only run, and the Benchmarks milestone stays not done
+until that comparison runs.
